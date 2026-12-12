@@ -1,6 +1,6 @@
 # 초기화된 PC 개발환경 세팅 매뉴얼 (Windows)
 
-작성: 2026-12-12 (수정: 2026-12-12, 뒷정리·대화 백업·복구 시험 추가) / 상태: **초안. 실제 PC에서 아직 검증하지 않음**
+작성: 2026-12-12 (수정: 2026-12-12, 뒷정리·대화 백업·복구 시험 추가 / 공용 PC 흔적 지우기 추가) / 상태: **초안. 실제 PC에서 아직 검증하지 않음**
 
 대상 저장소: https://github.com/alljj2929/memorysports_bigdata (브랜치 `master`)
 
@@ -150,12 +150,42 @@ $env:USERPROFILE\.claude\projects\<저장소 경로의 \ 와 : 를 - 로 바꾼 
 
 선수 원본 CSV, WMSC 핸드북·기준표, 분석 ZIP, 발표 PPT, 참가자 자료, 훈련 기록 내보내기 파일은 USB나 비공개 클라우드에 복사한다.
 
-### 7-5. 로그아웃
+### 7-5. 공용 PC 흔적 지우기
 
-- Claude Code에서 `/logout`
-- GitHub 웹에서 로그아웃
-- Windows `자격 증명 관리자`에 GitHub 항목이 남았으면 삭제
-- 필요하면 GitHub `Settings > Applications`에서 Git Credential Manager 권한 해제
+공용 PC나 남에게 돌려줄 PC라면, 7-1~7-4를 **모두 끝낸 뒤** 아래를 지운다. 지우기 전에 7-1로 push가 끝났는지 반드시 확인한다. 저장소 폴더를 지우면 push 안 된 작업은 되돌릴 수 없다.
+
+**① Claude 앱을 켠 채로 지워도 되는 것**
+| 대상 | 비고 |
+|---|---|
+| 바탕화면 등에 만든 대화 백업 zip·Markdown | 비공개 저장소에 올린 것을 확인한 뒤 |
+| Downloads에 받은 문서 사본(`CLAUDE.md` 등) | GitHub에 최신본이 있으면 |
+| 설치 파일(Portable Git, Claude 설치 파일 등) | 다음에 다시 받으면 된다 |
+
+**② Claude 앱을 완전히 종료한 뒤 지우는 것**
+Claude 앱(또는 Claude Code)이 저장소 폴더와 아래 폴더를 쓰고 있어서, 켜 둔 채로 지우면 작업이 깨진다. 순서: Claude 앱에서 로그아웃 → Windows 설정 > 앱에서 Claude 제거 → 아래 삭제.
+
+| 대상 | 내용 |
+|---|---|
+| `$env:USERPROFILE\Documents\memorysports_bigdata\` | 저장소 폴더(이 저장소 전용 git 설정 포함) |
+| `$env:USERPROFILE\.claude\`, `.claude.json`, `.claude.json.backup` | Claude Code 대화 기록·설정·계정 정보 |
+| `$env:USERPROFILE\.local\bin\claude.exe`, `.local\share\claude\` | Claude Code 프로그램 |
+| `$env:APPDATA\Claude`, `$env:LOCALAPPDATA\Claude`, `$env:LOCALAPPDATA\Claude-Data`, `$env:LOCALAPPDATA\claude-cli-nodejs` | Claude 데스크톱 앱 데이터(내장 브라우저 로그인 포함) |
+| `$env:TEMP\claude` | Claude 임시 파일 |
+| `C:\PortableGit\` | Portable Git |
+| `$env:USERPROFILE\.gitconfig` | push할 때 생긴 git 전역 설정(이 PC에 원래 없었을 때만) |
+| 사용자 PATH의 `C:\PortableGit\cmd` | PATH를 영구로 추가했을 때만. 다른 항목은 건드리지 않는다 |
+| PowerShell 명령 기록 | `(Get-PSReadLineOption).HistorySavePath` 파일에서 오늘 입력한 줄만 지운다 |
+
+Claude Code에 "공용 PC 정리 스크립트를 바탕화면에 만들어 줘"라고 하면 ②를 한 번에 지우는 스크립트를 만들 수 있다. 스크립트는 저장소에 push 안 된 커밋이 있으면 저장소를 지우지 않고 멈추게 만든다.
+
+**③ 웹에서 할 것**
+- GitHub `Settings > Applications > Authorized OAuth Apps`에서 **Git Credential Manager** 권한 해제
+- Chrome에서 github.com, claude.ai 로그아웃 후, 인터넷 사용 기록 삭제(쿠키 및 사이트 데이터). 프로토타입의 훈련 기록(`localStorage`)도 이때 지워진다.
+- Windows `자격 증명 관리자`에 GitHub 항목이 남았으면 삭제(`credentialStore none`이면 보통 없다)
+
+**④ 지우지 않는 것**
+- 이 작업과 무관한 다른 프로그램의 폴더와 파일
+- 비공개 자료(선수 CSV 등)는 개인 저장소에 백업한 것을 확인한 뒤 직접 지운다
 
 ## 8. 복구 시험 (한 번은 꼭)
 
@@ -199,7 +229,7 @@ git clone https://github.com/alljj2929/memorysports_bigdata.git restore-test
 | 7-1 GitHub 정리 | | | |
 | 7-2 대화 백업 | | | |
 | 7-3 claude.ai 갱신 | | | |
-| 7-5 로그아웃 | | | |
+| 7-5 흔적 지우기 | | | |
 | 8 복구 시험 | | | |
 | 8-1 대화 복원 | | | |
 
