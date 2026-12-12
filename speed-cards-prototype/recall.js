@@ -21,10 +21,34 @@ let recallSlotButtons = [];
 let recallChoiceButtons = [];
 
 
+// 회상 입력 기록 (칸에 카드를 넣거나 지운 시각)
+let recallEvents = [];
+
+// 회상 시작 후 경과 ms를 돌려주는 함수 (main.js가 넘겨줌)
+let recallTimeSource = null;
+
+
+// 회상 입력 이벤트 1개 기록
+function logRecallEvent(event) {
+
+    const elapsed = recallTimeSource
+        ? recallTimeSource()
+        : 0;
+
+    recallEvents.push({
+        t_ms: Math.round(elapsed),
+        ...event
+    });
+}
+
+
 // 회상 화면 초기화
-function initializeRecall(deckSize) {
+function initializeRecall(deckSize, getElapsedMs) {
 
     clearRecallScreen();
+
+    // clearRecallScreen이 지우므로 그 뒤에 설정
+    recallTimeSource = getElapsedMs || null;
 
     // 모든 회상 위치를 빈 상태로 초기화
     recallAnswers = Array(deckSize).fill(null);
@@ -170,8 +194,18 @@ function selectRecallCard(cardId) {
         return;
     }
 
+    // 덮어쓰는 경우 원래 카드를 기억해 둔다
+    const previousCard = recallAnswers[selectedRecallIndex];
+
     // 현재 위치에 선택한 카드 저장
     recallAnswers[selectedRecallIndex] = cardId;
+
+    logRecallEvent({
+        action: "fill",
+        position: selectedRecallIndex + 1,
+        card: cardId,
+        previous_card: previousCard
+    });
 
     // 다음 빈 입력 칸 탐색
     moveToNextEmptySlot();
@@ -215,7 +249,20 @@ function deleteRecallCard() {
         return;
     }
 
+    // 빈 칸이면 지울 것이 없으므로 기록하지 않음
+    const deletedCard = recallAnswers[selectedRecallIndex];
+
+    if (deletedCard === null) {
+        return;
+    }
+
     recallAnswers[selectedRecallIndex] = null;
+
+    logRecallEvent({
+        action: "delete",
+        position: selectedRecallIndex + 1,
+        card: deletedCard
+    });
 
     updateRecallScreen();
 }
@@ -288,10 +335,20 @@ function getRecallAnswers() {
 }
 
 
+// 회상 입력 기록 반환 (복사본)
+function getRecallEvents() {
+
+    return recallEvents.map(event => ({ ...event }));
+}
+
+
 // 회상 데이터 및 화면 초기화
 function clearRecallScreen() {
 
     recallAnswers = [];
+
+    recallEvents = [];
+    recallTimeSource = null;
 
     selectedRecallIndex = 0;
 

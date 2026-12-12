@@ -62,6 +62,23 @@ let recallTimer = null;
 // 회상 중 페이지 이탈 여부
 let recallWasHidden = false;
 
+// 훈련 기록용 변수
+let trialStartedAt = null;
+let trialId = null;
+let memorizationEvents = [];
+
+
+// 암기 중 카드 이동 이벤트 기록
+function logMemorizationEvent(elapsedMs, action, extra = {}) {
+
+    memorizationEvents.push({
+        t_ms: Math.round(elapsedMs),
+        action: action,
+        start_index: startIndex,
+        ...extra
+    });
+}
+
 
 // HTML 요소 가져오기
 const statusElement = document.getElementById("status");
@@ -192,6 +209,14 @@ function startMemorization() {
     wasHidden = false;
     memorizationResult = null;
 
+    // 훈련 기록 시작: 시작 시각, 시행 번호, 암기 이벤트
+    trialStartedAt = new Date().toISOString();
+    trialId =
+        trialStartedAt + "-" +
+        Math.random().toString(36).slice(2, 6);
+    memorizationEvents = [];
+    logMemorizationEvent(0, "start");
+
     phase = "memorizing";
 
     statusElement.textContent = "카드를 암기하세요.";
@@ -253,6 +278,12 @@ function moveCards(direction) {
     ) {
         startIndex = nextIndex;
 
+        // 위치가 실제로 바뀐 경우만 기록
+        logMemorizationEvent(
+            timer.getElapsed(),
+            direction > 0 ? "next" : "prev"
+        );
+
         updateCards();
     }
 }
@@ -271,6 +302,8 @@ function finishMemorization(reason = "manual") {
     if (elapsed >= MEMORIZATION_LIMIT_MS) {
         reason = "timeout";
     }
+
+    logMemorizationEvent(elapsed, "end", { reason: reason });
 
     // 암기 결과 임시 저장
     memorizationResult = {
@@ -322,7 +355,11 @@ function startRecall() {
     }
 
     // 회상 데이터 및 화면 초기화
-    initializeRecall(activeDeck.length);
+    // recallTimer는 아래에서 만들어지므로 화살표 함수로 "나중에" 읽는다
+    initializeRecall(
+        activeDeck.length,
+        () => (recallTimer ? recallTimer.getElapsed() : 0)
+    );
 
     // 회상 관련 변수 초기화
     recallWasHidden = document.hidden;
@@ -452,6 +489,28 @@ function finishRecall(reason = "manual") {
         `입력한 카드: ${answeredCount} / ${answers.length}` +
         ` | 회상 시간: ${(elapsed / 1000).toFixed(3)}초`;
 
+    // 훈련 기록 조립 및 저장
+    const trial = {
+        schema_version: 1,
+        trial_id: trialId,
+        started_at: trialStartedAt,
+        deck_order: activeDeck.map(card => card.id),
+        memorization: { ...memorizationResult },
+        memorization_events: memorizationEvents.map(
+            event => ({ ...event })
+        ),
+        recall: { ...recallResult },
+        recall_events: getRecallEvents(),
+        score: scoringResult
+    };
+
+    if (saveTrial(trial)) {
+        statusElement.textContent +=
+            ` 기록 저장됨 (누적 ${getTrialCount()}회)`;
+    } else {
+        statusElement.textContent += " 기록 저장 실패";
+    }
+
     // 채점 결과 화면 생성
     renderScoringResult(
         scoringResult,
@@ -486,6 +545,10 @@ function resetScreen() {
     recallResult = null;
 
     scoringResult = null;
+
+    trialStartedAt = null;
+    trialId = null;
+    memorizationEvents = [];
 
     clearMemorizationCards();
     //회상화면 초기화

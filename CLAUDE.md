@@ -9,9 +9,9 @@
 ## 코드 구조 (`speed-cards-prototype/`)
 - 지금은 순수 HTML/CSS/JavaScript이고 `index.html`을 `file://`로 열어 Chrome에서 실행한다. 초기 프로토타입을 간단히 만들고 실행하려고 정한 것이다.
 - Node, npm, 프레임워크, ES 모듈, 서버, DB는 금지가 아니다. 필요해지면 이유, 대안, 바뀌는 것을 설명하고 승인을 받은 뒤 도입한다.
-- 스크립트 로딩 순서: deck → timer → memorization → recall → scoring → main.
-- 구현됨(1~8단계): 덱 생성, 셔플, 암기, 회상, 타이머, 채점.
-- 미구현: 행동 기록 저장(9), JSON/CSV 내보내기(10), 약점 진단, 약한 카드 연습, 한/영 언어 분리.
+- 스크립트 로딩 순서: deck → timer → memorization → recall → scoring → storage → main.
+- 구현됨(1~9단계): 덱 생성, 셔플, 암기, 회상, 타이머, 채점, 훈련 기록 저장(`localStorage` 키 `speedcards.trials.v1`).
+- 미구현: JSON/CSV 내보내기(10), 약점 진단, 약한 카드 연습, 한/영 언어 분리.
 - `main.js`의 암기·회상 제한 20초는 테스트용이다. 실제 값은 5분.
 
 ## 작업 방식
