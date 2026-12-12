@@ -1,10 +1,20 @@
 # 초기화된 PC 개발환경 세팅 매뉴얼 (Windows)
 
-작성: 2026-12-12 / 상태: **초안. 실제 PC에서 아직 검증하지 않음**
+작성: 2026-12-12 (수정: 2026-12-12, 뒷정리·대화 백업·복구 시험 추가) / 상태: **초안. 실제 PC에서 아직 검증하지 않음**
 
 대상 저장소: https://github.com/alljj2929/memorysports_bigdata (브랜치 `master`)
 
 원칙: **GitHub에 push한 것만 남는다.** PC의 파일은 언제든 사라진다고 본다.
+
+> ## 이 문서에 절대 적지 않는 것 (사람과 LLM 모두 지킨다)
+> 이 문서는 **공개 저장소**에 있다. 고치거나 내용을 추가할 때 아래는 절대 적지 않는다.
+> - 비밀번호, GitHub Personal Access Token, API 키, 기기 인증 코드
+> - 개인 저장소(Google Drive, OneDrive 등)의 공유 링크나 폴더 주소
+> - 실제 개인 이메일 주소, 전화번호 (GitHub의 `…@users.noreply.github.com` 주소는 공개용이라 괜찮다)
+> - `C:\Users\<실제 사용자 이름>\…` 같은 개인 PC 경로. 대신 `$env:USERPROFILE\…`로 쓴다.
+> - 선수·참가자·리뷰어의 이름 등 개인정보
+>
+> 위 내용이 필요하면 개인 저장소에 따로 적어 두고, 이 문서에는 "개인 저장소 참고"라고만 쓴다.
 
 ---
 
@@ -52,12 +62,15 @@ cd $env:USERPROFILE\Documents
 git clone https://github.com/alljj2929/memorysports_bigdata.git
 cd memorysports_bigdata
 git config credential.credentialStore none
-git config user.name "내 이름"
-git config user.email "GitHub에 등록한 이메일"
+git config user.name "커밋에 표시할 이름"
+git config user.email "아이디@users.noreply.github.com"
 git log --oneline -3
 ```
 
-마지막 명령에서 직전에 push한 커밋이 보이는지 확인한다.
+- **`user.name`, `user.email`의 따옴표 안은 반드시 본인 값으로 바꾼다.** 예시 문구를 그대로 넣으면 그 문구가 작성자로 기록된다.
+- 이메일은 GitHub `Settings > Emails`에 있는 `숫자+아이디@users.noreply.github.com` 주소를 쓰면 개인 이메일이 공개되지 않는다.
+- 마지막 명령에서 직전에 push한 커밋이 보이는지 확인한다.
+- 대화 기록 복원(8-1)을 하려면 이전과 **같은 경로**(`$env:USERPROFILE\Documents\memorysports_bigdata`)에 clone한다.
 
 ## 5. 작업
 
@@ -78,27 +91,67 @@ git add -A
 git status
 ```
 
-두 번째 `git status`에서 올라갈 파일을 확인한다. **선수 CSV, 참가자 정보, 훈련 기록, 로그인 정보가 있으면 멈춘다.** `git restore --staged 파일이름`으로 뺀다.
+두 번째 `git status`에서 올라갈 파일을 확인한다. **선수 CSV, 참가자 정보, 훈련 기록, 로그인 정보가 있으면 멈춘다.** `git restore --staged 파일이름`으로 뺀다. (저장소 최상위 `.gitignore`가 CSV·ZIP·JSON·PDF 등을 기본으로 제외하지만, 눈으로 한 번 더 확인한다.)
 
 ```powershell
 git commit -m "feat: 무엇을 했는지"
 git push origin master
 ```
 
-끝나면 GitHub 웹에서 커밋이 올라갔는지 눈으로 확인한다.
+- push할 때 브라우저 기기 인증 안내가 나오면, 주소창에 직접 `https://github.com/login/device`를 입력해 열고 터미널에 뜬 코드를 **브라우저에** 입력한다. 본인이 방금 실행한 push에서 뜬 코드만 입력한다.
+- 끝나면 GitHub 웹에서 커밋이 올라갔는지 눈으로 확인한다.
 
-### GitHub에 올리지 않는 자료
+## 7. 끄기 전 정리 (뒷정리)
 
-선수 원본 CSV, 분석 ZIP, 발표 PPT, 참가자 자료는 USB나 비공개 클라우드에 따로 복사한다.
+PC가 초기화돼도 다음에 이어서 할 수 있도록 아래 순서대로 챙긴다.
 
-## 7. 끄기 전 정리
+### 7-1. 코드와 문서: GitHub
 
 ```powershell
 git status
 git log origin/master..HEAD --oneline
 ```
 
-- 첫 명령에 `nothing to commit`, 두 번째 명령에 아무것도 안 나오면 push가 끝난 상태다. (`.gitignore`에 걸린 파일은 여기에 안 보이므로 따로 챙긴다.)
+- 첫 명령에 `nothing to commit`, 두 번째 명령에 아무것도 안 나오면 push까지 끝난 상태다.
+- 커밋 안 된 파일이 있으면 6번을 먼저 한다.
+- `.gitignore`에 걸린 파일은 여기에 안 보이므로 7-4에서 따로 챙긴다.
+
+### 7-2. Claude Code 대화 기록: 개인 저장소
+
+대화 기록은 저장소 폴더가 아니라 아래 폴더에 있고, 초기화하면 사라진다.
+
+```
+$env:USERPROFILE\.claude\projects\<저장소 경로의 \ 와 : 를 - 로 바꾼 이름>\
+```
+
+예: 저장소가 `C:\Users\<사용자>\Documents\memorysports_bigdata`이면 폴더 이름은 `C--Users-<사용자>-Documents-memorysports-bigdata`이다. 대화 하나가 `.jsonl` 파일 하나다.
+
+1. **원본 백업**(복원 시도용): 아래 명령은 이름에 `memorysports`가 들어간 기록 폴더를 바탕화면에 zip으로 묶는다.
+
+   ```powershell
+   Get-ChildItem "$env:USERPROFILE\.claude\projects" -Directory -Filter "*memorysports*" | Compress-Archive -DestinationPath "$env:USERPROFILE\Desktop\claude-sessions-$(Get-Date -Format yyyyMMdd).zip"
+   ```
+
+2. **읽기용 백업**: Claude Code에 "이번 대화를 읽기 쉬운 Markdown으로 정리해 줘"라고 요청한다. 복원이 안 될 때 이전 대화를 읽는 용도다.
+3. 두 파일을 Google Drive, OneDrive, USB 같은 **비공개** 저장소에 올린다.
+   - 대화 기록에는 실행 기록과 계정 관련 정보가 들어 있으므로 **공개 GitHub에는 올리지 않는다.**
+   - 저장소 폴더 안에 넣지 않는다. (실수로 넣어도 `.gitignore`가 `*.zip`, `*.jsonl`을 제외한다.)
+
+### 7-3. claude.ai 프로젝트 문서 갱신
+
+기획 문서의 **원본은 GitHub**(`docs/intent/` 등)이다. claude.ai 채팅의 프로젝트에 올려 둔 파일은 사본이라, GitHub에서 바뀌면 그쪽도 갱신해야 한다.
+
+1. claude.ai 프로젝트에서 새 대화를 시작하기 전에 "GitHub 저장소의 최신 문서를 보고 프로젝트 파일을 갱신해 줘"라고 요청한다.
+2. 그 대화에서 저장소를 읽을 수 없으면 직접 갱신한다.
+   - Claude Code에 "claude.ai 프로젝트에 올릴, 지난번 이후 바뀐 문서 목록 알려 줘"라고 묻는다.
+   - claude.ai 프로젝트의 파일 영역에서 같은 이름의 예전 파일을 지우고 새 파일을 올린다.
+
+### 7-4. GitHub에 올리지 않는 자료: 개인 저장소
+
+선수 원본 CSV, WMSC 핸드북·기준표, 분석 ZIP, 발표 PPT, 참가자 자료, 훈련 기록 내보내기 파일은 USB나 비공개 클라우드에 복사한다.
+
+### 7-5. 로그아웃
+
 - Claude Code에서 `/logout`
 - GitHub 웹에서 로그아웃
 - Windows `자격 증명 관리자`에 GitHub 항목이 남았으면 삭제
@@ -113,6 +166,13 @@ git clone https://github.com/alljj2929/memorysports_bigdata.git restore-test
 
 `restore-test`의 `index.html`을 열어 방금 작업한 기능이 있는지 본다. 없으면 백업이 안 된 것이다.
 
+### 8-1. 대화 기록 복원 시험 (아직 확인 안 된 방법)
+
+1. 저장소를 4번처럼 **같은 경로**에 clone한다.
+2. 7-2의 zip을 풀어, 안의 폴더를 `$env:USERPROFILE\.claude\projects\` 아래에 같은 이름으로 둔다.
+3. 저장소 폴더에서 `claude --resume`을 실행해 예전 대화가 목록에 보이는지 확인한다.
+4. 결과를 10번 확인 기록에 적는다. 안 되면 7-2의 읽기용 Markdown 백업을 본다.
+
 ## 9. 막힐 때
 
 | 증상 | 할 일 |
@@ -120,6 +180,7 @@ git clone https://github.com/alljj2929/memorysports_bigdata.git restore-test
 | `git`을 찾을 수 없음 | 2번을 다시 실행. 압축을 푼 경로 확인 |
 | `claude`를 찾을 수 없음 | 2번을 다시 실행. `$env:USERPROFILE\.local\bin\claude.exe`가 있는지 확인 |
 | `irm`을 인식할 수 없음 | CMD가 아니라 PowerShell에서 실행 |
+| push 때 `could not read Username` | Claude Code 안에서는 로그인 창을 못 띄운다. 직접 PowerShell에서 `git push origin master`를 실행한다 |
 | push가 거절됨(non-fast-forward) | `git pull --rebase origin master` 후 다시 push. 충돌이 나면 멈추고 물어본다 |
 | 설치가 막힘(학교 PC 정책 등) | 웹의 claude.ai/code를 사용 |
 
@@ -135,8 +196,12 @@ git clone https://github.com/alljj2929/memorysports_bigdata.git restore-test
 | 4 clone | | | |
 | 5 작업 | | | |
 | 6 push | | | |
-| 7 정리 | | | |
+| 7-1 GitHub 정리 | | | |
+| 7-2 대화 백업 | | | |
+| 7-3 claude.ai 갱신 | | | |
+| 7-5 로그아웃 | | | |
 | 8 복구 시험 | | | |
+| 8-1 대화 복원 | | | |
 
 ## 참고
 

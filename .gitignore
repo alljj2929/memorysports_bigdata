@@ -1,0 +1,39 @@
+# 저장소 전체에 적용되는 제외 규칙
+# (speed-cards-prototype/.gitignore와 같은 규칙을 최상위에도 적용한다)
+# Public 저장소이므로 아래 자료는 절대 커밋하지 않는다.
+
+# 연구 및 실험 데이터 (선수 원본 CSV, 훈련 기록 내보내기 등)
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.json
+data/
+exports/
+
+# 압축 백업 파일 (분석 결과 ZIP, Claude 대화 백업 ZIP 등)
+*.zip
+*.7z
+
+# 대회 자료 원본 (WMSC 핸드북·기준표 등)
+*.pdf
+
+# Claude 대화 기록 원본 (실수로 저장소 폴더에 복사했을 때 대비)
+*.jsonl
+
+# 인증 및 환경 설정 정보
+.env
+.env.*
+*.pem
+*.key
+
+# VS Code 설정
+.vscode/
+
+# Jupyter 자동 저장 파일
+.ipynb_checkpoints/
+
+# 운영체제 관련 파일
+Thumbs.db
+.DS_Store
+desktop.ini
